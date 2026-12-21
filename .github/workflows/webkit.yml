@@ -1,0 +1,25 @@
+name: Offline WebKit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tests/portable.py', '.github/workflows/webkit.yml', 'web/**', 'scripts/portable.py']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare WebKit
+        run: |
+          python -m pip install 'playwright>=1.50,<2'
+          python -m playwright install webkit
+      - run: python scripts/portable.py web
+      - run: python tests/portable.py webkit
