@@ -115,7 +115,7 @@ async function copyEssay(){
  const job=essayJob();if(!job)return;
  try{
   const request=job.rubric+'\n'+job.input;
-  if(native)native.copy(request);else await navigator.clipboard.writeText(request);
+  if(native)await native.copy(request);else await navigator.clipboard.writeText(request);
   (s.essayCopies??={})[job.key]={id:job.id,draft:job.draft,topic:job.topic};save();
   toast('已复制，粘贴给你的 AI 助手即可')
  }catch(e){toast('复制失败，请检查剪贴板权限')}

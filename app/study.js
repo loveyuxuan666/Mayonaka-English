@@ -12,7 +12,7 @@ function wordNotes(id){
  return (a[4].includes(core)?'':core+'；')+a[4]
 }
 function playExample(key,button){
- stopped();const clip=new Audio('audio/'+key+'.mp3');sound=clip;duck(clip);
+ stopped();const clip=new Audio(clipURL(key));sound=clip;duck(clip);
  const reset=()=>button.classList.remove('playing');
  clip.onended=reset;clip.onpause=reset;button.classList.add('playing');
  clip.play().catch(()=>{reset();if(sound===clip)toast('播放失败，请重试')})
@@ -141,7 +141,7 @@ function tips(){
  return back(parts[k]+' · 技巧',from)+`<section class="tipIntro"><div class="bar"><div class="kicker">CET-${level}　/　${parts[k]}</div>${task!==null?'<button class="text" onclick="afterLesson()">直接练习 ›</button>':''}</div><h1>${l.title}</h1><p>${intro}</p></section>
  <div class="workshop">${l.steps.map(([title,body],i)=>`<section><div class="countNo">${i+1}</div><div><h3>${title}</h3><p>${body}</p></div></section>`).join('')}</div>
  <div class="card demo"><div class="bar"><b class="accent">试一试 · 原创例题</b><small>不计分</small></div><p>${question}</p>
- ${listen?`<audio controls preload="metadata" src="audio/tip_${level}.mp3"></audio><details><summary>查看听力原文</summary><p class="eng">${material}</p></details>`:`<p class="desc eng">${material}</p>`}
+ ${listen?`<audio controls preload="metadata" src="${clipURL('tip_'+level)}"></audio><details><summary>查看听力原文</summary><p class="eng">${material}</p></details>`:`<p class="desc eng">${material}</p>`}
  ${[a,b].map((v,j)=>`<button class="tryOption" onclick="showReason(${j})"><b>${'AB'[j]}</b>${v}</button>`).join('')}<div id="why" hidden></div></div>
  <div class="box"><b class="accent">容易踩的坑</b><br>${l.trap}</div>
  ${tribute()}<p class="foot">参考老师的公开备考内容。例题和解析由本应用编写。</p>

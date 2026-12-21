@@ -1,0 +1,17 @@
+{
+ "name":"真夜英语 · 四六级",
+ "short_name":"真夜英语",
+ "description":"先学再练，四级与六级分开闯关。离线复习生词、短文和听力。",
+ "id":"./",
+ "start_url":"./",
+ "scope":"./",
+ "lang":"zh-CN",
+ "display":"standalone",
+ "theme_color":"#11101a",
+ "background_color":"#11101a",
+ "icons":[
+  {"src":"./icon-192.png","sizes":"192x192","type":"image/png"},
+  {"src":"./icon-512.png","sizes":"512x512","type":"image/png"},
+  {"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+ ]
+}

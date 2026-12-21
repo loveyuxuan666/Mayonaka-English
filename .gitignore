@@ -39,3 +39,7 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+/ios/Mayonaka/site/
+**/xcuserdata/
+*.xcuserstate

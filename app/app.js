@@ -20,7 +20,7 @@ const icon=k=>`<svg viewBox="0 0 24 24" fill="${k=='play'?'currentColor':'none'}
 const defaultLogo='<span class="logo nightMark" aria-hidden="true">'+icon('wave')+'</span>';
 let logo=defaultLogo;
 const pad=n=>String(n).padStart(2,'0'),date=(off=0)=>{let d=new Date;d.setDate(d.getDate()+off);return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-')};
-const storage='night-01',blank=()=>({stars:[],wrong:[],done:[],seen:{},run:null}),s=JSON.parse(localStorage.getItem(storage)||'null')||{level:4,theme:0,days:{},4:blank(),6:blank(),drafts:{},goal:10};
+const storage=window.portable?'mayonaka-study-v1':'night-01',blank=()=>({stars:[],wrong:[],done:[],seen:{},run:null}),s=JSON.parse(localStorage.getItem(storage)||'null')||{level:4,theme:0,days:{},4:blank(),6:blank(),drafts:{},goal:10};
 let page='home',level=s.level,db=s[level],sound,timeout,part=0,prevPage='home';
 const save=()=>localStorage.setItem(storage,JSON.stringify(s)),shuffle=a=>{let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 function toast(t){clearTimeout(timeout);$('notice').textContent=t;$('notice').style.display='block';timeout=setTimeout(()=>$('notice').style.display='none',3400)}
@@ -34,7 +34,8 @@ function count(day=date()){return [4,6].reduce((a,l)=>a+stats(l,day).n+stats(l,d
 const labels={V:'单词',L:'听力',R:'阅读'},sets={V:words,L,R};
 const pool=(k,l=level)=>sets[k].flatMap((a,i)=>a[0]==l?[k+i]:[]);
 const banks={4:{},6:{}};for(let l of [4,6])for(let k in sets)banks[l][k]=pool(k,l);
-function stopped(){if(sound)sound.pause();sound=null;clearLine()}
+function clipURL(key){return "audio/"+key+".mp3"}
+function stopped(){window.portable?.stopVoice();if(sound)sound.pause();sound=null;clearLine()}
 function go(p,reset=true){
  if(page==='skins'&&p!=='skins')leaveSkins();
  document.querySelector('audio')?.pause();
@@ -48,6 +49,7 @@ function go(p,reset=true){
  if(!['home','path','book','album','user'].includes(p))$('nav').innerHTML='';
  $('app').className=$('nav').innerHTML?'':'plain';$('app').innerHTML=({home,path,book,album,user,skins,quiz,finish,write,settings,materials,report,special,plan,exams,study,tips,methods,radio,notebook,reaction,dotHelp})[p]();
 
+ window.portable?.render(p);
  if(p==='home')wireDeck();
  if(p==='settings')updateDeliveryFields();
  if(p==='quiz')document.querySelector('audio')?.addEventListener('play',stopped);
@@ -216,7 +218,7 @@ function options(id){
  }
  return shuffle(list)
 }
-function speak(i){stopped();document.querySelector('audio')?.pause();sound=new Audio('audio/w_'+words[i][1]+'.mp3');duck(sound);sound.play().catch(()=>toast('请检查媒体音量后重试'))}
+function speak(i){stopped();if(window.portable&&!portable.ios)return portable.speak(words[i][1]);document.querySelector('audio')?.pause();sound=new Audio('audio/w_'+words[i][1]+'.mp3');duck(sound);sound.play().catch(()=>toast('请检查媒体音量后重试'))}
 function companion(state){
  const desc={think:'小人正在思考',yes:'答对了，小人举起星星',oops:'答错了，小人翻开笔记'};
  if(skin.art[state])return `<img class="pal customPal ${state}" alt="${desc[state]}" src="${skin.art[state]}">`;
@@ -226,7 +228,7 @@ function practicePrompt(k,i,a,show){
  const pal=show?companion('think'):'';
  const line=content=>show?`<div class="withPal type${k}">${pal}<div class="palPrompt">${content}</div></div>`:content;
  if(k==='V')return line(`<div class="word"><div class="big ${a[1].length>12?'wide':''}">${esc(a[1])}</div><div class="center"><span class="muted">${esc(a[2])}</span><button aria-label="播放发音" class="play" onclick="speak(${i})">${icon('sound')}</button></div></div>`);
- if(k==='L')return line('<p class="foot">听短文和问题，选择合适的答案。</p>')+`<audio controls src="audio/q${i}.mp3"></audio><button class="text" onclick="let m=document.querySelector('audio');m.playbackRate=m.playbackRate===1?.8:1;this.innerText=m.playbackRate+' ×'">1 ×</button>`;
+ if(k==='L')return line('<p class="foot">听短文和问题，选择合适的答案。</p>')+`<audio controls src="${clipURL('q'+i)}"></audio><button class="text" onclick="let m=document.querySelector('audio');m.playbackRate=m.playbackRate===1?.8:1;this.innerText=m.playbackRate+' ×'">1 ×</button>`;
  const prompt=tapWords(a[3]).replace(/(<button [^>]+>[^<]+<\/button>[?.!])$/,'<span class="questionEnd">$1</span>');
  return `<div class="card eng"><small class="lookupHint">点英文查词 · 可收藏到生词本</small>${tapWords(a[2])}</div>`+line(`<h3 class="q">${prompt}</h3>`)
 }
@@ -288,21 +290,21 @@ function summary(){
 }
 function savePlan(){let t=$('times').value.trim().replaceAll('：',':').split(/\s+/),enabled=$('enabled').checked;
  if(enabled&&(t.length!=7||t.some(v=>!/^([01]\d|2[0-3]):[0-5]\d$|^休$/.test(v))||t.every(v=>v=='休')))return toast('请按示例填七项，时间用两位小时和分钟');
- if(!native)return toast('手机端才能设置提醒');s.times=t.join(' ');s.enabled=enabled;save();native.plan(enabled?s.times:'');toast(enabled?'已保存，请允许通知':'已关闭提醒')}
+ if(!native)return toast('手机端才能设置提醒');if(window.portable)return portable.plan(t,enabled);s.times=t.join(' ');s.enabled=enabled;save();native.plan(enabled?s.times:'');toast(enabled?'已保存，请允许通知':'已关闭提醒')}
 const parts={listening:'真题听力',banked:'选词填空',matching:'长篇匹配',careful:'仔细阅读',writing:'真题写作',translation:'真题翻译'};
 let section='careful';
 words.forEach((a,idx)=>lexicon.set(a[1],{idx,meaning:a[4]}));
  Object.assign(gloss,{i:'我',friday:'星期五',trips:'出行，旅程',thursday:'星期四',wednesday:'星期三',app:'应用程序',monday:'星期一',june:'六月',english:'英语',sundays:'每周日',saturdays:'每周六'});
- Object.assign(labels,parts);initSkins();go('home');
+ Object.assign(labels,parts);if(window.portable)portable.start();else{initSkins();go('home')}
 function exams(){
  let years=['202606','202512','202506','202412','202406',...(level==4?['202312']:[])];
- return back('历年真题')+`<div class="row wrap">${Object.entries(parts).map(([k,t])=>`<button class="pill" style="${section==k?'background:var(--c);color:var(--ink)':''}" onclick="section='${k}';go('exams')">${t}</button>`).join('')}</div>${tipEntry(section,'exams')}<p class="foot">南京大学真题自测页 · ${section==='writing'?'首次联网打开，点右上角「去写作」进入编辑器，可选 AI 评分或自评。':'需联网。用右上角交卷，已答且有参考答案的题目计入日报。客观题按本专项可评分题数计算，未答不得分，练习及格线为 60%。下方保留最近一次成绩和错题题号。'}</p>`+
+ return back('历年真题')+`<div class="row wrap">${Object.entries(parts).map(([k,t])=>`<button class="pill" style="${section==k?'background:var(--c);color:var(--ink)':''}" onclick="section='${k}';go('exams')">${t}</button>`).join('')}</div>${tipEntry(section,'exams')}<p class="foot" id="paperHelp">南京大学真题自测页 · ${section==='writing'?'首次联网打开，点右上角「去写作」进入编辑器，可选 AI 评分或自评。':'需联网。用右上角交卷，已答且有参考答案的题目计入日报。客观题按本专项可评分题数计算，未答不得分，练习及格线为 60%。下方保留最近一次成绩和错题题号。'}</p>`+
  years.map(y=>`<h3 class="label">${y.slice(0,4)} 年 ${+y.slice(4)} 月</h3>`+[1,2,3].map(n=>{
  let id=level+y+'-'+n,rec=section==='writing'&&s.paperPrompts?.[id]?essayStatus(id):s.papers?.[id+section],lack=section=='listening'&&id=='4202606-2';
  let d=lack?'题源暂无音频':rec||((section=='listening'&&/^6202512-[13]$/.test(id))?'前 15 题可评分':section=='matching'&&id=='4202312-2'?'第 38 题缺选项，不评分':(readyForPaper()?'开始练习':'看技巧 · 练真题'));
  return lack?'<p class="foot">第 2 套 · 暂缺音频</p>':row(section=='listening'?'ear':'book','第 '+n+' 套',d,"preparePaper('"+id+"')")
  }).join('')).join('')}
-function openPaper(id){if(section==='writing'&&s.paperPrompts?.[id])return beginPaperEssay(id,s.paperPrompts[id]);if(native)native.paper(id,section);else external('https://eol.nju.edu.cn/cet'+level+'/papers/'+id.slice(1)+'.html#'+section)}
+function openPaper(id){if(section==='writing'&&s.paperPrompts?.[id])return beginPaperEssay(id,s.paperPrompts[id]);if(window.portable)return portable.paper(id,section);if(native)native.paper(id,section);else external('https://eol.nju.edu.cn/cet'+level+'/papers/'+id.slice(1)+'.html#'+section)}
 function recordPaper(id,k,marks){
  if(!parts[k]||!/^[46]20\d{4}-[123]$/.test(id)||!/^(S|[01x-]{1,25})$/.test(marks))return;
  if(['writing','translation'].includes(k)!==(marks==='S')||(marks!=='S'&&!/[01]/.test(marks)))return;

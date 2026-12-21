@@ -66,7 +66,7 @@ function playLine(i,j,all=false){
  stopped();if(same)return;
  const main=document.querySelector('audio');main.pause();
  readingIndex=j;listenAll=all;
- const clip=sound=new Audio('audio/qs'+i+'_'+j+'.mp3');
+ const clip=sound=new Audio(clipURL('qs'+i+'_'+j));
  clip.playbackRate=main.playbackRate;
  const line=$('line'+j);line.classList.add('readingNow');
  line.scrollIntoView({block:'nearest'});

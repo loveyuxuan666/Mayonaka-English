@@ -14,7 +14,7 @@ function trackName(){
 }
 let manualPause=false;
 function musicForPage(next){
- if(next==='home'&&s.homeMusic!==false&&!manualPause)playing=true;
+ if(next==='home'&&s.homeMusic!==false&&!manualPause&&(!window.portable||portable.unlocked))playing=true;
  const drill=(next==='study'||next==='quiz')&&typeof db.run?.mode!=='number';
  if(drill||['methods','exams','special','write','tips','reaction'].includes(next))playing=false
 }
@@ -26,6 +26,7 @@ function canHear(){
  !(page==='tips'&&lessonState.k==='listening')&&(!sound||sound.paused||sound.ended)
 }
 function mix(){
+ if(window.portable)return portable.mix();
  const slot=trackNo(),v=s.volume??24,on=canHear(),code=[slot,v,on].join('/');
  if(code===lastMix)return;
  lastMix=code;
@@ -58,7 +59,7 @@ function refreshRadio(){
  if($('miniMusic'))$('miniMusic').innerHTML=miniPlayer();
  if(page==='radio')go(page,false);else mix()
 }
-function toggleRadio(){playing=!playing;manualPause=!playing;refreshRadio()}
+function toggleRadio(){if(window.portable)portable.unlocked=true;playing=!playing;manualPause=!playing;refreshRadio()}
 function selectRecord(i){
  delete s.pick;
  s.skipLocal??={};s.skipLocal[s.theme]=!!localTitle()&&i<2;

@@ -1,0 +1,25 @@
+name: iOS build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['ios/**', 'web/**', 'app/**', 'scripts/portable.py', '.github/workflows/ios.yml']
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Collect offline assets
+        run: python3 scripts/portable.py ios
+      - name: Compile for iPhone Simulator
+        run: |
+          xcodebuild -project ios/Mayonaka.xcodeproj -scheme Mayonaka -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
+          app=build/ios/Build/Products/Debug-iphonesimulator/Mayonaka.app
+          test -s "$app/site/index.html"
+          test -s "$app/site/audio/tip_4.mp3"
+          test -s "$app/Mayonaka"
