@@ -1,0 +1,22 @@
+.edition{font-size:10px;line-height:1.6;padding:1px 5px;border:1px solid #fff6;background:#241536aa;border-radius:7px;white-space:nowrap}
+.dotEntry,.dotHero,.dotDisclaimer{background:linear-gradient(125deg,var(--wash),transparent),var(--panel)}
+.dotHero{padding:17px;border:1px solid var(--line);border-radius:var(--radius,22px);margin:6px 0 16px;overflow-wrap:anywhere}
+.dotHero .pill{flex:none;min-height:42px}.dotHero h2{font-size:18px}
+.dotFace{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:46% 54% 55% 45%;background:var(--c);transform:rotate(-9deg);color:var(--ink)}
+.dotFace i{width:5px;height:11px;border-radius:6px;background:currentColor;box-shadow:13px 0 currentColor;transform:translateX(-6px)}
+.dotScore{display:flex;justify-content:space-between;margin:18px 0 12px;gap:3px}
+.dotScore small{font-size:12px;display:block;margin-bottom:4px}
+.dotDisclaimer h2{color:var(--c)}.helper .pill,.helper .text{min-height:44px}
+.dotFields{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+.dotFields label,.dotFields input{min-width:0}
+main[data-page=settings] [hidden]{display:none!important}
+main[data-page=settings] label{font-size:15px;font-weight:600;display:block}
+main[data-page=settings] input,main[data-page=settings] select{font-size:16px;font-weight:400}
+main[data-page=settings] .consent,.consent{display:flex;min-height:48px;gap:9px;margin:10px 0;font-size:14px;line-height:1.5}
+.consent input{flex:none}
+main[data-page=settings] .text{min-height:44px;margin-bottom:8px}
+main[data-page=report] details{margin:4px 0 10px}
+main[data-page=report] summary{padding:6px 0}
+main[data-page=report] .desc{font-size:14px;line-height:1.8}
+main[data-page=report] .card h3{font-size:17px}
+@media(max-width:370px){.dotScore h2{font-size:16px}.dotScore small{font-size:11px}.dotHero{padding:12px}.dotHero .bar{gap:7px}.dotHero .pill{padding:6px 10px}.dotFace{width:38px;height:38px}.deck header .row{gap:5px}.deck .seg button{padding-inline:10px}.edition{padding:1px 3px}.dotFields{gap:9px}.helper .bar h2{font-size:16px}}

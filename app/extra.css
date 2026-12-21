@@ -1,0 +1,15 @@
+.tribute{display:flex;align-items:center;gap:13px;margin:14px 0 16px;background:linear-gradient(105deg,var(--wash),transparent),var(--panel);border-radius:20px;padding:14px}
+.tribute img{object-fit:cover;width:75px;height:86px;border-radius:15px;flex:none}
+.tribute b{color:var(--c);font-size:17px}.tribute p{margin:5px 0 0;line-height:1.55;color:#ece9fa;font-size:14px}
+.scoreSheet{margin:15px auto 8px;padding:19px 16px 9px;background:linear-gradient(150deg,var(--wash),transparent 60%),var(--panel);border:1px solid #ffffff14;border-radius:24px}
+.scoreSheet .bar{margin:10px 0}.scoreSheet strong{font-size:30px}.passed strong{color:#8af5ce}.retry strong{color:#ffbc9e}
+.scoreSheet figure{margin:12px 0 8px;background:#0e0d18;overflow:hidden;border-radius:16px}
+.scoreSheet figure img{width:100%;display:block;max-height:36vh;object-fit:contain}
+.scoreSheet figcaption{text-align:center;font-weight:800;padding:12px 6px;font-size:18px;color:#fff1c9}
+.scoreSheet small{font-size:12px}.mistakes{color:#ffc0c0;line-height:1.6}
+.songActions{display:flex;gap:10px;margin:12px 0}
+.songActions button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;background:var(--wash);font-size:15px;font-weight:bold;border-radius:15px;color:var(--c)}
+.songActions svg{height:17px;width:17px}
+.songTitle,.verse{overflow-wrap:anywhere}.verse{padding-bottom:35vh}
+.verse p{display:flex;align-items:baseline;gap:14px;line-height:1.6;color:#ddd9ed;margin:0;padding:10px;border-radius:12px}.verse small{font:12px monospace}
+.verse .nowSung{color:var(--c);background:var(--wash);font-weight:bold}

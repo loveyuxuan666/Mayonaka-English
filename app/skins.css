@@ -1,0 +1,74 @@
+/* The picker also works with the original artwork-following palette. */
+.skinLink{background:linear-gradient(110deg,var(--wash),transparent),var(--panel);margin:0 0 12px}
+.skinLink small,.skinRow small,.skinDemo small,.skinView h2,.skinStatus{overflow-wrap:anywhere}
+.skinButtons,.skinSample{display:flex;align-items:center;gap:10px}
+.skinButtons .btn{margin:0;flex:1;font-weight:700;min-height:47px}
+.skinButtons .btn.alt{flex:none;width:auto}
+.skinStatus{color:var(--low);font-size:13px;margin:12px 2px}
+.skinView{color:var(--fg);background:var(--base);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.skinHero{height:clamp(120px,19vh,180px);position:relative;isolation:isolate;color:white;display:flex;align-items:flex-end;padding:14px 16px}
+.skinHero img,.skinHero:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.skinHero:after{content:'';z-index:-1;background:linear-gradient(transparent 25%,#090717db)}
+.skinHero small{color:white;font-weight:600;letter-spacing:2px;font-size:11px}
+.skinHero h2{font-size:21px;line-height:1.22;margin-top:3px}
+.skinDemo{padding:12px 15px;background:var(--panel)}
+.skinDemo b{white-space:nowrap}
+.skinDemo small{color:var(--low);font-size:12px;text-align:right}
+.skinSample{margin-top:9px}
+.skinSample span{display:flex;justify-content:center;align-items:center;gap:5px;background:var(--c);color:var(--ink);border-radius:var(--radius);padding:10px 0;font-weight:700;font-size:14px;flex:1}
+.skinSample svg{width:17px;height:17px}
+.skinSample span+span{color:var(--c);background:var(--wash)}
+.skinRemove{padding:12px;color:var(--c);font-weight:bold}
+.skinList{display:grid;gap:9px}
+.skinRow{margin:0;min-height:64px;padding:12px 14px;border:1px solid var(--line)}
+.skinRow i{width:39px;height:39px;border-radius:13px;flex:none}
+.skinRow[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.skinSticker{height:89%;object-fit:contain}
+.pal.customPal{background:none;object-fit:contain;height:auto}
+.banner .bg.skinImage,.hero .bg.skinImage{transform:none}
+html.themed{color-scheme:var(--scheme)}
+.themed body,.themed body:has(main[data-page=home]){color:var(--fg);background:radial-gradient(ellipse at 24% 0%,var(--wash),transparent 410px)}
+.withPaper body:before{content:'';position:fixed;inset:0;pointer-events:none;background:var(--paper) center/cover no-repeat;opacity:.14;z-index:-1}
+.themed :is(.lesson,.subject,.card,.line,.box,.opt,.scoreSheet,.studyCard,.tribute,.btn,.tripSummary,.tabletop,.lessonModes button,.cover,.hero,.banner,#miniMusic,#feedback.verdict,.tryOption,.flag,.tipEntry){border-radius:var(--radius)}
+.themed :is(.lesson,.skinLink,.studyCard,.tabletop,.scoreSheet,.tribute){background:linear-gradient(125deg,var(--wash),transparent 75%),var(--panel);border-color:var(--line)}
+.themed nav{background:var(--panel);border-radius:var(--radius) var(--radius) 0 0;border-color:var(--line);box-shadow:0 -6px 24px #080a1710}
+.themed nav button:not(.on),.themed :is(.tune,.ipa,.studyCard details,.studyBlock .translation,.tipIntro p,.workshop p,.sentence .cn,.tribute p,.verse p:not(.nowSung),.station.locked b){color:var(--low)}
+.themed :is(.card,.line,.box,.studyBlock,.subject,.opt:not(.good,.bad),.tryOption:not(.right,.miss),.round){border-color:var(--line)}
+.themed .subject{background:linear-gradient(125deg,var(--panel),var(--wash)),var(--panel);color:var(--fg)}
+.themed .subject:nth-child(2),.themed .subject:nth-child(3){background:linear-gradient(125deg,var(--panel),var(--altWash)),var(--panel)}
+.themed .subject small,.themed .star,.themed .flag.marked,.themed .turn:not(.lit):not(.transport .turn){color:var(--secondary)}
+.themed .subject:nth-child(2) small,.themed .subject:nth-child(3) small{color:var(--c)}
+.themed .ticks i:not(.filled),.themed .meter,.themed .dayBar{background:var(--line)}
+.themed :is(.box,#dictionary,.tryOption:not(.right,.miss)){color:var(--fg);background:var(--panel)}
+.themed :is(.btn.alt,textarea,input,select,.flag:not(.marked),.chapters button:not(.selected),.filter button:not(.selected)){color:var(--fg);background:var(--soft);border-color:var(--line)}
+.themed :is(.seg .on,.deck .seg .on,.btn:not(.alt),.studyHead .play,.chapters .selected,.filter .selected,.listenExample.playing,.stationGo){color:var(--ink);background:var(--c)}
+.themed .launch .playdisk{background:var(--ink)}
+.themed .station{--station:var(--c)!important}
+.themed .station:not(.locked) .record span{color:var(--ink)}
+.themed :is(.deck,.hero,.cover,.banner,.tag,.opt.good,.opt.bad,.tryOption.right,.tryOption.miss){color:#fff}
+.themed .trackID,.themed .tag svg,.themed .tryOption:is(.right,.miss) b{color:#fff}
+.themed .deck:after{background:linear-gradient(#060b1eac,transparent 37%,transparent 48%,#07061ae0 94%)}
+.themed .deck{margin-bottom:12px}
+.themed .goodtxt,.themed .scoreSheet.passed strong{color:var(--ok)}
+.themed .badtxt,.themed .scoreSheet.retry strong,.themed .mistakes{color:var(--err)}
+.themed .seg:not(.deck .seg){background:var(--soft)}
+.themed .seg:not(.deck .seg) button:not(.on){color:var(--low)}
+.themed .lyrics .chip{color:white}
+.themed .pair,.themed .localTrack{border-color:var(--line)}
+.themed .lesson{box-shadow:0 10px 24px #0000000d}
+.themed nav button.on{color:var(--c)}
+.themed .round:not(.deck .round,.hero .round,.readingNow .round){background:var(--soft)}
+
+.themed .verdictTop small{color:var(--low)}
+.themed .chip{background:var(--soft);color:var(--fg)}
+.themed :is(.hero,.banner,.cover) .chip{color:white;background:#181324ba}
+.themed .station .record span{color:white}
+.themed .tabletop{background:linear-gradient(120deg,var(--soft),var(--panel))}
+.themed .deck{height:clamp(236px,33vh,348px)}
+.themed .deck.compact{height:210px}
+.themed .ticks,.themed .deck .trackID{opacity:1}
+.themed .opt.good b,.themed .opt.bad b{color:#181523}
+@media(max-height:700px){.themed .deck{height:195px}}
+.skinStrip{display:flex;overflow-x:auto;gap:12px;padding:12px 0;scrollbar-width:thin}
+.skinStrip>div{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.skinStrip img{display:block;width:38px;height:38px;object-fit:contain;border-radius:8px;background:var(--wash)}
