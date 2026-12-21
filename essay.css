@@ -1,0 +1,16 @@
+.essayEditor{overflow-wrap:anywhere}
+.essayEditor h2{margin-top:8px}
+.essayEditor #essay{font:17px/1.65 Arial,sans-serif;padding:15px;min-height:210px;margin:15px 0 7px}
+.aiHeading{margin-top:8px}
+.aiCard .aiHeading{margin:0}
+.aiCard small{display:block;line-height:1.6;margin:12px 0 0}
+.aiCard details{border-top:1px solid #ffffff21;padding-top:14px;margin-bottom:0;font-size:14px}
+.aiCard #aiPaste{min-height:85px;margin-top:12px}
+.essayReport{scroll-margin-top:14px;background:linear-gradient(155deg,var(--wash),transparent 280px),var(--panel)}
+.essayReport h3{font-size:16px;margin-top:20px}
+.essayReport p{line-height:1.7;margin:5px 0 10px}
+.essayPoints{font:600 19px Arial;color:var(--low);margin:10px 0}
+.essayPoints strong{font-size:46px;color:var(--c)}
+.essayEdit{margin:12px 0;background:#11101a77;border-radius:13px;padding:14px;line-height:1.55}
+.essayEdit p{font-size:17px}
+.essayEdit small{font-size:14px}

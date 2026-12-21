@@ -1,0 +1,17 @@
+html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+main:not(.plain){padding-bottom:calc(106px + env(safe-area-inset-bottom))}
+main.plain{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+input,textarea,select,#aiPaste{font-size:16px!important}
+button{touch-action:manipulation}
+#getApp,.deck header .getApp{min-height:34px;padding:5px 9px;border-radius:18px;background:#231a39d9;color:#f2dcff;border:1px solid #f4ddff66;font-weight:700}
+#portablePanel{width:min(90vw,400px);max-height:80dvh;background:var(--panel);color:inherit;padding:22px;border:1px solid #fff2;border-radius:24px;overflow:auto}
+#portablePanel::backdrop{background:#080715bb;backdrop-filter:blur(5px)}
+#portablePanel p{line-height:1.7}
+#portablePanel h3{margin-top:16px}
+.installIntro{display:flex;align-items:center;gap:14px;margin:18px 0;padding:14px;background:var(--wash);border-radius:18px}
+.installIntro img{width:54px;border-radius:14px}
+#portablePanel .installIntro h3{margin:0 0 5px}
+.portableStatus{margin-top:0}
+.offlineState{line-height:1.7;color:var(--c)}
+@media(max-width:365px){.deck h1{font-size:17px}.deck header .row{gap:4px}.deck .seg button{padding-inline:9px}.deck .logo{width:29px;height:29px}.deck header .getApp{font-size:11px;padding:4px 6px}}
