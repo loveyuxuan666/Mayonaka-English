@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; media-src blob:;">
 <title>真夜英语 · 主题包制作器</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#11131c;color:#f1f3fc;font:15px/1.6 system-ui,"Microsoft Yahei",sans-serif}main{max-width:990px;margin:auto;padding:40px 24px}
@@ -22,6 +22,15 @@ button:hover{filter:brightness(1.15)}#export{width:100%;margin:14px 0 10px;backg
 #msg{color:#ffde9c;overflow-wrap:anywhere}#avatars{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px}
 #avatars img{object-fit:contain;width:48px;height:48px}.pair{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
 @media(max-width:730px){main{padding:22px 14px}.layout{display:flex;flex-direction:column;gap:10px}aside{position:static;width:100%;order:-1}#scene{min-height:106px}h1{font-size:22px}header{margin-bottom:6px}.file label{width:75px}header button{padding:6px;font-size:13px}}
+.layout>section{min-width:0}.dj{margin-top:16px;padding:16px;background:#151c2b;border:1px solid #83e7cc44;border-radius:18px}
+.dj select{width:100%;font:inherit;color:#fff;background:#202939;border:1px solid #ffffff22;border-radius:10px;padding:10px;margin:6px 0 10px}
+.dj input{width:100%;font-size:14px}.dj input::file-selector-button{border:0;border-radius:8px;background:#83e7cc;color:#061925;padding:7px 10px;margin-right:10px}
+#songs>div{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #ffffff12}
+#songs{max-height:255px;overflow:auto}#songs b{color:#83e7cc;font-size:13px}
+#songs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;font-size:14px}
+.dj button{font-size:13px;padding:6px 9px}.dj audio{margin-top:10px;width:100%;height:40px}
+#songMsg{color:#ffde9c;font-size:14px}#count{font-weight:600;color:#83e7cc}
+#reuse{margin-top:12px}button:disabled{opacity:.5;cursor:default}
 </style></head><body><main>
 <header><div><div class="mark">ME　/　THEME STUDIO</div><h1>真夜英语 · 主题包制作器</h1></div><button onclick="location.reload()">重新开始</button></header>
 <div class="layout"><section>
@@ -30,7 +39,19 @@ button:hover{filter:brightness(1.15)}#export{width:100%;margin:14px 0 10px;backg
 <label class="row" style="margin-top:12px">圆角<input id="radius" type="range" min="0" max="28" value="14"><output id="radiusText"></output></label>
 <h2>02　添加素材 <small>全部可选</small></h2><p>没选的图片会沿用原版。首页和横幅推荐横图，小人和图标推荐透明方图。仅限静态 PNG、JPEG 和 WebP。</p>
 <div id="files"></div>
-<p style="margin:14px 0">单张最多 3 MB、500 万像素，最长边 4096 像素。所有素材合计最多 8 MB、1200 万像素。请使用你有权使用的素材。</p></section>
+<p style="margin:14px 0">单张最多 3 MB、500 万像素，最长边 4096 像素。图片与配置合计最多 8 MB、1200 万像素。</p>
+<h2>03　关卡配乐 <small>可选 · 四级与六级共用</small></h2>
+<p>选一个起始关卡，再选一首或多首 MP3。多首按文件名自然排序，依次分配给连续关卡。建议用 01、02、03 开头的文件名。</p>
+<div class="dj">
+<label for="stage">从哪一关开始</label><select id="stage"></select>
+<input id="mp3" aria-label="选择关卡配乐" type="file" accept=".mp3,audio/mpeg" multiple>
+<div id="songMsg" role="status"></div>
+<div class="row" style="margin:14px 0 4px"><small id="count"></small><button id="clearSongs" disabled>清空配乐</button></div>
+<div id="songs"></div>
+<audio hidden id="player" controls></audio>
+<button id="reuse" disabled>用所选关卡的歌曲填满空位</button>
+</div>
+<p style="margin-top:12px">单曲最多 12 MB，配乐合计最多 256 MB。复用同一首只打包一次。曲名取自文件名，空位沿用玩家原有设置。请只分享有权分发的素材。</p></section>
 <aside><div class="row"><b>效果预览</b><small>仅本机处理</small></div>
 <div id="preview"><div id="scene"><img id="pic" hidden alt=""><b>真夜英语</b><strong id="title"></strong></div>
 <div class="demo"><b>今日练习</b><div class="row"><span>练前学习</span><span>直接练习</span></div></div>
@@ -38,7 +59,7 @@ button:hover{filter:brightness(1.15)}#export{width:100%;margin:14px 0 10px;backg
 <small>预览为示意，应用会根据背景自动调整文字对比度。</small>
 <button id="export">导出 ZIP 主题包</button>
 <div id="msg" role="status"></div>
-<p>把 ZIP 发到手机，打开真夜英语 1.6.0 或以上版本，点「主题 → 界面主题包 → 导入 ZIP」，预览后点「应用并回首页」。文件不用解压。</p>
+<p>把 ZIP 发到手机，打开真夜英语大众版 1.7.2 或更新版本，点「主题 → 界面主题包 → 导入 ZIP」，预览后点「应用并回首页」。文件不用解压。</p>
 </aside></div>
 </main><script>
 'use strict';
@@ -65,23 +86,92 @@ function render(){
  $('msg').textContent='';
 }
 document.oninput=render;render();
-// Store images as-is. The Android reader accepts standard stored or deflated ZIPs.
+const stages=["お勉強しといてよ", "秒針を噛む", "猫リセット", "ミラーチューン", "海馬成長痛", "あいつら全員同窓会", "正しくなれない", "残機", "花一匁", "綺羅キラー (feat. Mori Calliope)", "クリームで会いにいけますか", "よもすがら", "メディアノーチェ", "あかねさす頃", "勘冴えて悔しいわ", "シェードの埃は延長", "ばかじゃないのに", "イチジク煙", "暗く黒く", "袖のキルト", "嘘じゃない", "微熱魔", "不法侵入", "ultra魂", "夏枯れ", "眩しいDNAだけ", "勘ぐれい", "MILABO", "脳裏上のクラッカー", "こんなこと騒動", "低血ボルト", "正義", "蹴っ飛ばした毛布", "胸の煙", "Ham", "形", "Blues in the Closet", "ヒューマノイド", "ハゼ馳せる果てるまで", "消えてしまいそうです", "クズリ念", "Dear. Mr「F」", "TAIDADA"];
+const songs=new Map(),mb=1048576;
+const number=i=>String(i).padStart(2,'0');
+stages.forEach((name,i)=>$('stage').add(new Option('第 '+number(i+1)+' 关　'+name,i+1)));
+function bytesUsed(map){return [...new Set(map.values())].reduce((n,f)=>n+f.size,0)}
+function titleOf(file){return file.name.replace(/\.mp3$/i,'').slice(0,64)}
+function stopPreview(){
+ const audio=$('player');
+ if(audio.hasAttribute('src')){audio.pause();URL.revokeObjectURL(audio.src);audio.removeAttribute('src');audio.load()}
+ audio.hidden=true
+}
+function renderSongs(){
+ stopPreview();
+ $('songs').replaceChildren();
+ $('count').textContent=songs.size+' / 43 关　'+(bytesUsed(songs)/mb).toFixed(1)+' MB';
+ $('clearSongs').disabled=!songs.size;
+ $('reuse').disabled=!songs.has(+$('stage').value)||songs.size===43;
+ $('songMsg').textContent='';$('msg').textContent='';
+ for(const [n,file] of [...songs].sort(([a],[b])=>a-b)){
+  const row=document.createElement('div');
+  row.innerHTML='<b></b><span></span><button>试听</button><button>移除</button>';
+  const [num,title,play,remove]=row.children;
+  num.textContent=number(n);title.textContent=titleOf(file);title.title=file.name;
+  play.onclick=()=>{
+   stopPreview();const player=$('player');player.hidden=false;
+   player.src=URL.createObjectURL(file);player.volume=.35;
+   player.play().catch(e=>{if(e.name!=='AbortError')$('songMsg').textContent='无法播放，请检查 MP3'})
+  };
+  remove.onclick=()=>{songs.delete(n);$('stage').value=n;renderSongs()};
+  $('songs').append(row)
+ }
+}
+$('stage').onchange=renderSongs;
+$('mp3').onchange=async()=>{
+ const start=+$('stage').value,input=$('mp3');
+ const files=[...input.files].sort((a,b)=>a.name.localeCompare(b.name,'zh-CN',{numeric:true}));
+ input.value='';
+ if(!files.length)return;
+ input.disabled=$('export').disabled=true;
+ try{
+  if(start+files.length-1>43)throw Error('超出第 43 关，请减少歌曲或调整起始关卡');
+  const next=new Map(songs);
+  let replaces=0;
+  for(const [i,f] of files.entries()){
+   if(!/\.mp3$/i.test(f.name)||f.size>12*mb||f.size<128)throw Error('请选择有效的 MP3，单首最多 12 MB');
+   const [a,b,c]=new Uint8Array(await f.slice(0,3).arrayBuffer());
+   if(!(a===73&&b===68&&c===51||a===255&&(b&230)===226&&(c&240)!==240&&(c&12)!==12))throw Error('请检查 MP3 格式 · '+f.name);
+   if(next.has(start+i))replaces++;
+   next.set(start+i,f)
+  }
+  if(bytesUsed(next)>256*mb)throw Error('配乐合计超过 256 MB');
+  if(replaces&&!confirm('将替换 '+replaces+' 关的配乐，继续吗？'))return;
+  files.forEach((f,i)=>songs.set(start+i,f));renderSongs()
+ }catch(e){$('songMsg').textContent=e.message}
+ finally{input.disabled=$('export').disabled=false}
+};
+$('reuse').onclick=()=>{
+ const f=songs.get(+$('stage').value);
+ if(f)for(let i=1;i<=43;i++)if(!songs.has(i))songs.set(i,f);
+ renderSongs()
+};
+$('clearSongs').onclick=()=>{if(confirm('清空全部关卡的配乐？')){songs.clear();renderSongs()}};
+renderSongs();
+// Archive file objects directly, reading at most one track at a time for its CRC.
+
 const encoder=new TextEncoder();
+const crcTable=Uint32Array.from({length:256},(_,v)=>{
+ for(let i=0;i<8;i++)v=(v>>>1)^((v&1)?0xedb88320:0);
+ return v
+});
 function crc32(bytes){
  let v=-1;
- for(const x of bytes){v^=x;for(let i=0;i<8;i++)v=(v>>>1)^((v&1)?0xedb88320:0)}
+ for(let i=0;i<bytes.length;i++)v=(v>>>8)^crcTable[(v^bytes[i])&255];
  return (~v)>>>0;
 }
 const u16=n=>[n&255,n>>>8&255],u32=n=>[...u16(n),...u16(n>>>16)];
-function zip(entries){
+async function zip(entries){
  const records=[],directory=[];let offset=0;
  for(const [file,data] of entries){
   const name=encoder.encode(file);
-  const shared=[...u16(20),...u16(0),...u16(0),...u16(0),...u16(33),...u32(crc32(data)),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0)];
+  const bytes=data instanceof Blob?new Uint8Array(await data.arrayBuffer()):data;
+  const shared=[...u16(20),...u16(0),...u16(0),...u16(0),...u16(33),...u32(crc32(bytes)),...u32(bytes.length),...u32(bytes.length),...u16(name.length),...u16(0)];
   const header=new Uint8Array([80,75,3,4,...shared,...name]);
   records.push(header,data);
   directory.push(...[80,75,1,2,...u16(20),...shared,...Array(10).fill(0),...u32(offset),...name]);
-  offset+=header.length+data.length;
+  offset+=header.length+bytes.length;
  }
  const end=[80,75,5,6,0,0,0,0,...u16(entries.length),...u16(entries.length),...u32(directory.length),...u32(offset),0,0];
  return new Blob([...records,new Uint8Array(directory),new Uint8Array(end)],{type:'application/zip'});
@@ -89,6 +179,13 @@ function zip(entries){
 $('export').onclick=async()=>{
  try{
   const m=config();if(!m.name)throw Error('先给主题取个名字吧');
+  $('export').disabled=true;$('msg').textContent='正在打包，请稍候…';
+  const audio=new Map();
+  if(songs.size)m.music={};
+  for(const [n,f] of songs){
+   if(!audio.has(f))audio.set(f,'stage'+number(n)+'.mp3');
+   m.music[n]={file:audio.get(f),title:titleOf(f)}
+  }
   const manifest=encoder.encode(JSON.stringify(m,null,2));
   const files=[['theme.json',manifest]];
   let total=manifest.length,pixels=0;
@@ -103,8 +200,9 @@ $('export').onclick=async()=>{
    if((pixels+=area)>12000000)throw Error('图片总像素超过 1200 万');
    files.push([k+'.'+ext,new Uint8Array(await f.arrayBuffer())]);
   }
-  const a=document.createElement('a');a.href=URL.createObjectURL(zip(files));a.download=m.name.replace(/[\\/:*?"<>|]/g,'_')+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  for(const [file,key] of audio){files.push([key,file]);total+=file.size}
+  const a=document.createElement('a');a.href=URL.createObjectURL(await zip(files));a.download=m.name.replace(/[\\/:*?"<>|]/g,'_')+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   $('msg').textContent='已生成 '+a.download+'　·　'+(total/1048576).toFixed(2)+' MB';
- }catch(e){$('msg').textContent=e.message}
+ }catch(e){$('msg').textContent=e.message}finally{$('export').disabled=false}
 };
 </script></body></html>

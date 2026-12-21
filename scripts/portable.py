@@ -62,6 +62,7 @@ html=html.replace('</head>',head+'</head>').replace('<script src="app.js">',''.j
 put('index.html',html)
 if not ios:
     put('.nojekyll','')
+    shutil.copyfile(ROOT/'theme-maker.html',out/'theme-maker.html')
     files=sorted(p for p in out.rglob('*') if p.is_file() and p.parent.name!='audio' and not p.name.startswith('.'))
     worker=(ROOT/'web/sw.js').read_text(encoding='utf8').replace('__AUDIO__',json.dumps(spoken,separators=(',',':')))
     digest=hashlib.sha256(worker.encode())

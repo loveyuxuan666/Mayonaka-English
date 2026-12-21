@@ -32,6 +32,7 @@ public final class SkinStore {
   main.runOnUiThread(()->{
    if(busy)return;
    busy=true;
+   main.music.pause();
    Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
    try{main.startActivityForResult(pick,PICK);}
    catch(Exception e){notifyPage("","请使用系统文件管理器选择 ZIP");}
@@ -88,7 +89,8 @@ public final class SkinStore {
   if(dirs!=null)for(File dir:dirs)try{
    String text=new String(Files.readAllBytes(new File(dir,"theme.json").toPath()),StandardCharsets.UTF_8);
    String[] images=dir.list((d,n)->SkinZip.ASSET.matcher(n).matches());
-   all.put(new JSONObject().put("id",dir.getName()).put("text",text).put("images",new JSONArray(Arrays.asList(images))).put("time",dir.lastModified()));
+   String[] songs=dir.list((d,n)->SkinZip.SONG.matcher(n).matches());
+   all.put(new JSONObject().put("songs",new JSONArray(Arrays.asList(songs))).put("id",dir.getName()).put("text",text).put("images",new JSONArray(Arrays.asList(images))).put("time",dir.lastModified()));
   }catch(Exception ignored){}
   return all.toString();
  }
@@ -98,6 +100,11 @@ public final class SkinStore {
    byte[] bytes=Files.readAllBytes(new File(new File(root,id),name).toPath());
    return Base64.getEncoder().encodeToString(bytes);
   }catch(IOException e){return "";}
+ }
+ @JavascriptInterface public void play(String id,String name,int volume,boolean play){
+  if(!valid(id)||name==null||!SkinZip.SONG.matcher(name).matches())return;
+  File song=new File(new File(root,id),name);
+  main.runOnUiThread(()->main.music.update(-2,volume,play,song));
  }
  @JavascriptInterface public boolean remove(String id){
   return valid(id)&&erase(new File(root,id));

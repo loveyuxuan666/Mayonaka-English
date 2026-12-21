@@ -26,7 +26,7 @@ const save=()=>localStorage.setItem(storage,JSON.stringify(s)),shuffle=a=>{let b
 function toast(t){clearTimeout(timeout);$('notice').textContent=t;$('notice').style.display='block';timeout=setTimeout(()=>$('notice').style.display='none',3400)}
 const img=i=>`<img class="bg nightCover" alt="" src="mint.png" style="object-position:${(i*29+50)%101}% center;filter:hue-rotate(${i*47%360}deg)">`;
 const btn=(text,action,cls='')=>`<button class="btn ${cls}" onclick="${action}">${text}</button>`;
-const back=(title,to='home',action="go('"+to+"')")=>`<header class="stick"><div class="row"><button aria-label="返回" class="round" onclick="${action}">${icon('back')}</button><h2>${title}</h2></div>${playing&&page!=='radio'?'<button class="text stopRadio" onclick="toggleRadio();this.remove()">音乐 Ⅱ</button>':'<span class="kicker">CET-'+level+'</span>'}</header>`;
+const back=(title,to='home',action="go('"+to+"')")=>`<header class="stick"><div class="row"><button aria-label="返回" class="round" onclick="${action}">${icon('back')}</button><h2>${title}</h2></div>${stageSong?'<div id="stageMusic">'+stageKey()+'</div>':playing&&page!=='radio'?'<button class="text stopRadio" onclick="toggleRadio();this.remove()">音乐 Ⅱ</button>':'<span class="kicker">CET-'+level+'</span>'}</header>`;
 const row=(sym,t,sub,act)=>`<button class="line" onclick="${act}">${icon(sym)}<div><b>${t}</b><small>${sub}</small></div>${icon('next')}</button>`;
 function meter(n,t){return `<div class="meter"><i style="width:${Math.min(100,n/t*100)}%"></i></div>`}
 function stats(l=level,d=date()){return s.days[d]?.[l]||{n:0,y:0,w:0,t:{}}}
@@ -180,7 +180,7 @@ function path(){
    ${k<arr.length-1?routeLine(k):''}
    <button ${locked?'disabled':''} onclick="${resume?"resumeRun()":'start('+i+')'}">
     <div class="record">${img(i)}<span>${icon(locked?'lock':now?'play':'check')}</span></div>
-    <div class="stop"><small>第 ${pad(i+1)} 关</small><b>${a[1]}</b>
+    <div class="stop"><small>第 ${pad(i+1)} 关${skin.active?.songs?.[i+1]?'　♫':''}</small><b>${a[1]}</b>
     ${stars?`<span class="star">${'★'.repeat(stars)+'☆'.repeat(3-stars)}</span>`:now?`<span class="stationGo">${resume?(db.run.study?'继续预习':'继续练习'):'先学再练'} ${icon('next')}</span>`:''}</div>
    </button></div>`
  }).join('')}</section>

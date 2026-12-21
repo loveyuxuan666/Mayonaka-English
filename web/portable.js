@@ -47,7 +47,7 @@ window.portable=(()=>{
   mix();speechSynthesis.speak(v)
  }
  function mix(){
-  const slot=trackNo(),src=slot<2?'bgm'+slot+'.mp3':library.tracks.get(slot)?.url;
+  const slot=trackNo(),src=library.stageURL(stageSong)||(slot<2?'bgm'+slot+'.mp3':library.tracks.get(slot)?.url);
   if(!canHear()||voice||!src){track?.pause();return}
   if(track?.dataset.src!==src){
    track?.pause();track=new Audio(src);track.dataset.src=src;track.loop=true;track.preload='auto'

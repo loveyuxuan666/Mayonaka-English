@@ -3,17 +3,38 @@ const tracks=[['夜班电车','电钢琴 · 78 BPM'],['霓虹汽水','轻快节�
 let playing=false,radioFrom='home',lastMix='',previewTrack=null;
 const localTitle=()=>native?.songTitle?.(s.theme+2)||'';
 
+// Select by run number, independent of the currently displayed album cover.
+let stageSong=null,priorRadio=false;
+function songForPage(next){
+ const mode=next==='finish'?db.last?.mode:['study','quiz'].includes(next)?db.run?.mode:null;
+ if(!Number.isInteger(mode))return null;
+ const packed=skin.active?.songs?.[mode+1];
+ if(packed)return packed;
+ const title=native?.songTitle?.(mode+2);
+ return title&&!s.skipLocal?.[mode]?{slot:mode+2,title:title.replace(/\.\w+$/,'')}:null
+}
+function stageKey(){
+ if(page==='quiz'&&db.run.ids[db.run.index][0]==='L')return '<small>听力 · 配乐已停</small>';
+ return `<button class="text" onclick="toggleRadio()" aria-label="${playing?'暂停':'播放'}关卡配乐">${playing?'Ⅱ':'▶'}　<span>${esc(stageSong.title)}</span></button>`
+}
 function trackNo(){
+ if(stageSong)return stageSong.slot??-2;
  if(s.pick?.cover===s.theme)return s.pick.slot;
  if(localTitle()&&!s.skipLocal?.[s.theme])return s.theme+2;
  return s.record===1?1:0
 }
 function trackName(){
+ if(stageSong)return stageSong.title;
  const i=trackNo();
  return i<2?tracks[i][0]:localTitle().replace(/\.[a-z0-9]{2,5}$/i,'')
 }
 let manualPause=false;
 function musicForPage(next){
+ const song=songForPage(next);
+ if(stageSong&&!song)playing=priorRadio&&!manualPause;
+ if(song&&!stageSong)priorRadio=playing;
+ if(song&&(!stageSong||song.file!==stageSong.file||song.slot!==stageSong.slot||song.id!==stageSong.id))playing=!manualPause&&s.stageMusic!==false;
+ stageSong=song;
  if(next==='home'&&s.homeMusic!==false&&!manualPause&&(!window.portable||portable.unlocked))playing=true;
  const drill=(next==='study'||next==='quiz')&&typeof db.run?.mode!=='number';
  if(drill||['methods','exams','special','write','tips','reaction'].includes(next))playing=false
@@ -27,10 +48,11 @@ function canHear(){
 }
 function mix(){
  if(window.portable)return portable.mix();
- const slot=trackNo(),v=s.volume??24,on=canHear(),code=[slot,v,on].join('/');
+ const slot=trackNo(),v=s.volume??24,on=canHear(),code=[slot,stageSong?.id,stageSong?.file,v,on].join('/');
  if(code===lastMix)return;
  lastMix=code;
- if(native?.music)native.music(slot,v,on);
+ if(stageSong?.file&&window.SkinFiles?.play)SkinFiles.play(stageSong.id,stageSong.file,v,on);
+ else if(native?.music)native.music(slot,v,on);
  else if(on){
   if(previewTrack?.recordId!==slot){
    previewTrack?.pause();previewTrack=new Audio('bgm'+slot+'.mp3');previewTrack.recordId=slot;previewTrack.loop=true
@@ -56,6 +78,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){playing=fa
  else if(page==='home'){musicForPage(page);refreshRadio()}});
 function openRadio(){radioFrom=page;go('radio')}
 function refreshRadio(){
+ if($('stageMusic')&&stageSong)$('stageMusic').innerHTML=stageKey();
  if($('miniMusic'))$('miniMusic').innerHTML=miniPlayer();
  if(page==='radio')go(page,false);else mix()
 }
@@ -89,10 +112,11 @@ function radio(){
  <div class="volume">${icon('sound')}<input aria-label="音乐音量" type="range" max="100" value="${s.volume??24}" oninput="s.volume=+this.value;$('vol').textContent=this.value+'%';mix()" onchange="save()"><small id="vol">${s.volume??24}%</small></div>
  <button class="autoMusic" role="switch" aria-checked="${s.homeMusic!==false}" onclick="setAutoplay()">首页自动播放<i></i></button>
 
+ <button class="autoMusic" role="switch" aria-checked="${s.stageMusic!==false}" onclick="s.stageMusic=s.stageMusic===false;save();refreshRadio()">关卡配乐自动播放<i></i></button>
  <div class="pair"><div class="row"><div class="thumb">${img(s.theme)}</div><div><small>当前主题　/　${pad(s.theme+1)}</small><h3>${themes[s.theme][1]}</h3></div></div>
  ${file?`<button class="localTrack" onclick="selectRecord(2)">${icon('wave')} ${esc(file)}</button>`:''}
  <div class="row">${btn(file?'更换配乐':'给这张封面选首歌',"pickSong()","slim alt")}${file?'<button class="text" onclick="native.unbindSong(s.theme+2)">解除关联</button>':''}</div></div>
- <p class="foot">从手机选择可直接播放的 MP3、M4A 等音频。歌曲随首页封面切换，文件留在原处。进入专项训练会暂停配乐。手动暂停后，本次使用期间回首页也会保持安静。</p>
+ <p class="foot">从手机选择可直接播放的 MP3、M4A 等音频。闯关优先播放主题包配乐，其次播放关卡封面关联的本地歌曲。未配歌时沿用当前电台。进入专项训练会暂停配乐。手动暂停后，本次使用期间回首页也会保持安静。</p>
  <h3>原创纯音乐</h3>${tracks.map(([t,d],i)=>row(slot===i?'wave':'play',t,d,'selectRecord('+i+')')).join('')}`
 }
 function pickSong(){

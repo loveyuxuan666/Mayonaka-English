@@ -16,6 +16,7 @@ final class Music {
  final AudioFocusRequest focus;
  MediaPlayer player;
  int active=-1;
+ java.io.File packTrack;
  boolean prepared,desired,foreground,hasFocus;
  float gain;
  final BroadcastReceiver unplug=new BroadcastReceiver(){
@@ -38,7 +39,7 @@ final class Music {
   if(hasFocus){hasFocus=false;manager.abandonAudioFocusRequest(focus);}
  }
  void clear(){
-  desired=false;prepared=false;active=-1;
+  desired=false;prepared=false;active=-1;packTrack=null;
   if(player!=null){player.release();player=null;}
   if(hasFocus){hasFocus=false;manager.abandonAudioFocusRequest(focus);}
  }
@@ -54,13 +55,18 @@ final class Music {
  }
  // Slots 0 and 1 are bundled. Slots 2..44 are picked files.
  void update(int slot,int volume,boolean play){
-  if(!play||!foreground||slot<0||slot>=45){pause();return;}
+  update(slot,volume,play,null);
+ }
+ void update(int slot,int volume,boolean play,java.io.File song){
+  if(!play||!foreground||(song==null&&(slot<0||slot>=45))){pause();return;}
   gain=Math.max(0,Math.min(100,volume))/100f;
-  if(active==slot&&player!=null){desired=true;startReady();return;}
-  clear();active=slot;desired=true;
+  if(active==slot&&java.util.Objects.equals(song,packTrack)&&player!=null){desired=true;startReady();return;}
+  clear();active=slot;packTrack=song;desired=true;
   try{
    MediaPlayer p=player=new MediaPlayer();p.setAudioAttributes(attributes);
-   if(slot<2){
+   if(song!=null){
+    try(java.io.FileInputStream in=new java.io.FileInputStream(song)){p.setDataSource(in.getFD());}
+   }else if(slot<2){
     String name="bgm"+slot+".mp3";
     try(AssetFileDescriptor f=a.getAssets().openFd(name)){
      p.setDataSource(f.getFileDescriptor(),f.getStartOffset(),f.getLength());

@@ -51,3 +51,6 @@
 .note summary{font-size:19px}.note .eng{color:var(--low)}
 
 .thumb,.disc i{isolation:isolate}.thumb .bg,.disc .bg{z-index:0}.disc i:after{z-index:1}.thumb img,.disc img{object-fit:cover}
+#stageMusic{min-width:0;max-width:46%;color:var(--c)}
+#stageMusic .text{display:flex;align-items:center;max-width:100%;min-height:42px;white-space:nowrap}
+#stageMusic span{overflow:hidden;text-overflow:ellipsis}
