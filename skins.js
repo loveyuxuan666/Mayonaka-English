@@ -6,6 +6,24 @@ const skinPresets=[
  {id:'soda',name:'樱花汽水',author:'浅色 · 跟随歌曲封面',base:'#fff5f6',panel:'#ffffff',accent:'#ac255f',secondary:'#633db6',radius:25,files:{}}
 ];
 const skinLabels={cover:'首页大图',banner:'练习横幅',wallpaper:'壁纸',logo:'应用内头像',think:'思考',yes:'答对',oops:'答错',words:'单词',listen:'听力',read:'阅读',write:'写译'};
+const stageFile=/^stage(0[1-9]|[1-3][0-9]|4[0-3])\.mp3$/;
+function readStageSongs(item,cfg){
+ const songs={},files=new Set(item.songs||[]);
+ for(const file of files)if(!stageFile.test(file))throw Error('无效配乐文件');
+ // Plain numbered files work without a manifest mapping. A mapping may reuse a file.
+ const map=cfg.music===undefined?Object.fromEntries([...files].map(file=>[+file.slice(5,7),{file}])):cfg.music;
+ if(!map||typeof map!=='object'||Array.isArray(map))throw Error('请检查 music 关卡配置');
+ const used=new Set();
+ for(const [key,entry] of Object.entries(map)){
+  if(!/^([1-9]|[1-3]\d|4[0-3])$/.test(key)||!files.has(entry?.file))throw Error('配乐关卡或文件名有误，请检查第 '+key.slice(0,4)+' 关');
+  const title=entry.title??'';
+  if(typeof title!=='string'||title.length>64)throw Error('曲名最多 64 个字符');
+  songs[key]={id:item.id,file:entry.file,title:title.trim()||'第 '+pad(key)+' 关配乐'};
+  used.add(entry.file)
+ }
+ if(used.size!==files.size)throw Error('存在未关联关卡的配乐');
+ return songs
+}
 function readSkin(item){
  const cfg=JSON.parse(item.text.replace(/^\uFEFF/,''));
  if(!cfg||cfg.format!==1)throw Error('theme.json 的 format 应为数字 1');
@@ -23,7 +41,8 @@ function readSkin(item){
   const slot=file.split('.')[0];
   if(Object.prototype.hasOwnProperty.call(skinLabels,slot))pack.files[slot]=file;
  }
- if(!item.images.length&&!['base','panel','accent','secondary','radius'].some(k=>k in cfg))throw Error('请至少提供一项配色、圆角或图片');
+ pack.songs=readStageSongs(item,cfg);
+ if(!Object.keys(pack.songs).length&&!item.images.length&&!['base','panel','accent','secondary','radius'].some(k=>k in cfg))throw Error('请至少提供一项配色、圆角、图片或配乐');
  return pack;
 }
 function refreshSkins(imported=''){
@@ -180,7 +199,8 @@ function skinPreview(p){
  <div><small>界面预览</small><h2>${name}</h2></div></div>
  <div class="skinDemo"><div class="bar"><b>今日练习</b><small>${esc(p.author)}</small></div>
  <div class="skinSample"><span>${icon('book')} 练前学习</span><span>${icon('play')} 直接练习</span></div></div>
- </section>${Object.keys(art).length?`<div class="skinStrip">${Object.entries(art).map(([k,u])=>`<div><img src="${u}" alt=""><small>${skinLabels[k]}</small></div>`).join('')}</div>`:'<p class="foot">仅改变界面样式，保留歌曲封面</p>'}
+ </section>${Object.keys(art).length?`<div class="skinStrip">${Object.entries(art).map(([k,u])=>`<div><img src="${u}" alt=""><small>${skinLabels[k]}</small></div>`).join('')}</div>`:'<p class="foot">保留歌曲封面</p>'}
+ ${Object.keys(p.songs||{}).length?`<details class="card"><summary>♫　关卡配乐 · ${Object.keys(p.songs).length} / 43 关</summary>${Object.entries(p.songs).map(([n,t])=>`<p class="foot">第 ${pad(n)} 关　${esc(t.title)}</p>`).join('')}</details>`:''}
  <div class="skinButtons">${btn(skin.active?.id===p.id?'已在使用 · 回首页':'应用并回首页','useSkin()','slim')}${controls}</div>`;
 }
 function skins(){
@@ -196,6 +216,6 @@ function skins(){
  <div class="skinList">${skin.list.map(p=>`<button class="line skinRow" onclick="previewSkin('${p.id}')" aria-pressed="${p.id===skin.preview.id}">
  <i style="background:linear-gradient(125deg,${p.base||'#333333'} 45%,${p.accent||'#888888'} 45% 70%,${p.secondary||'#aaaaaa'} 70%)"></i>
  <div><b>${esc(p.name)}</b><small>${p.custom?'导入':'内置'} · ${esc(p.author)}</small></div>${icon(p.id===skin.active?.id?'check':'next')}</button>`).join('')}</div>
- <details class="card"><summary>怎样制作主题包？</summary><p class="foot">用配套的「主题包制作器」选颜色、加图片，导出 ZIP。也可以把 theme.json 和图片放在同一层压缩。主题包只改变应用内的界面，保留歌曲、学习进度和练习记录。</p>
- <p class="foot">最多保存 16 个导入包。支持 PNG、JPG、WebP，单图 3 MB，总素材 8 MB。导入后可以删除原 ZIP。</p></details>`;
+ <details class="card"><summary>怎样制作主题包？</summary><p class="foot">在「主题包制作器」里选颜色、配图，给第 01–43 关选 MP3，再导出 ZIP。四、六级共用配乐，应用后进入对应关卡即可播放。未设置的关卡沿用现有音乐。切换主题不会改动本地歌曲关联和学习进度。</p>
+ <p class="foot">最多保存 16 个导入包。图片和配置共限 8 MB，单图限 3 MB。单首 MP3 限 12 MB，配乐共限 256 MB。请使用有权分享的素材。</p></details>`;
 }

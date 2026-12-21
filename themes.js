@@ -27,33 +27,49 @@ window.library=(()=>{
   field.oncancel=()=>field.remove();field.click()
  }
  async function decode(file){
-  if(file.size>9*mb)throw Error('ZIP 不能超过 9 MB');
-  const bytes=new Uint8Array(await file.arrayBuffer());
-  const files={},slots=new Set();
-  let size=0,pixels=0,count=0;
-  // Streaming inflate limits actual output even if the ZIP directory reports a smaller size.
+  if(file.size>265*mb)throw Error('ZIP 不能超过 265 MB');
+  const files={},songs={},slots=new Set();
+  let size=0,audio=0,pixels=0,count=0,root;
+  // Reject unexpected paths and cap actual output while streaming large music packs.
   const reader=new fflate.Unzip(entry=>{
-   if(++count>24||entry.name.length>180||/\\|\.\.|^\/|:/.test(entry.name))throw Error('ZIP 路径异常');
-   if(entry.name.endsWith('/')||entry.name.startsWith('__MACOSX/')||entry.name.endsWith('.DS_Store'))return;
-   const key=entry.name.split('/').pop().toLowerCase(),slot=key.split('.')[0];
-   if(slots.has(slot)||entry.name.split('/').length>2||
-     !(key==='theme.json'||(Object.hasOwn(skinLabels,slot)&&/^[a-z]+\.(png|jpe?g|webp)$/.test(key))))throw Error('包含重复或不支持的主题文件');
+   const path=entry.name;
+   if(++count>80||path.length>180||/\\|\.\.|^\/|:/.test(path))throw Error('ZIP 路径异常');
+   if(path.endsWith('/')||path.startsWith('__MACOSX/'))return;
+   const key=path.split('/').pop().toLowerCase(),slot=key.split('.')[0];
+   if(['.ds_store','thumbs.db'].includes(key))return;
+   const folder=path.slice(0,path.lastIndexOf('/')+1),song=stageFile.test(key);
+   root??=folder;
+   if(slots.has(slot)||root!==folder||path.split('/').length>2||
+     !(song||key==='theme.json'||(Object.hasOwn(skinLabels,slot)&&/^[a-z]+\.(png|jpe?g|webp)$/.test(key))))throw Error('包含重复或不支持的主题文件');
    slots.add(slot);
    const chunks=[];let length=0;
    entry.ondata=(err,data,last)=>{
     if(err)throw Error('解压失败');
-    size+=data.length;length+=data.length;
-    if(size>8*mb||length>(slot==='theme'?16384:3*mb))throw Error('解压后总量限 8 MB，单图限 3 MB');
+    length+=data.length;
+    if(song){
+     if((audio+=data.length)>256*mb||length>12*mb)throw Error('单曲限 12 MB，配乐合计限 256 MB')
+    }else if((size+=data.length)>8*mb||length>(slot==='theme'?16384:3*mb))throw Error('图片和配置共限 8 MB，单图限 3 MB');
     chunks.push(data);
-    if(last)files[key]=new Blob(chunks)
+    if(last){
+     if(song)songs[key]=new Blob(chunks,{type:'audio/mpeg'});
+     else files[key]=new Blob(chunks);
+     chunks.length=0
+    }
    };
    entry.start()
   });
   reader.register(fflate.UnzipInflate);
-  for(let n=0;n<bytes.length;n+=4096)reader.push(bytes.subarray(n,n+4096),n+4096>=bytes.length);
-  if(!files['theme.json']||Object.keys(files).length!==slots.size)throw Error('缺少 theme.json 或 ZIP 不完整');
+  for(let off=0;off<file.size;off+=mb){
+   const bytes=new Uint8Array(await file.slice(off,off+mb).arrayBuffer());
+   for(let n=0;n<bytes.length;n+=4096)reader.push(bytes.subarray(n,n+4096),off+n+4096>=file.size)
+  }
+  if(!files['theme.json']||Object.keys(files).length+Object.keys(songs).length!==slots.size)throw Error('缺少 theme.json 或 ZIP 不完整');
+  for(const [key,blob] of Object.entries(songs)){
+   const [a,b,c]=new Uint8Array(await blob.slice(0,3).arrayBuffer());
+   if(blob.size<128||!(a===73&&b===68&&c===51||a===255&&(b&230)===226&&(c&240)!==240&&(c&12)!==12))throw Error('请检查 MP3 格式 · '+key)
+  }
   const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
-  const meta={id,time:Date.now(),text:await files['theme.json'].text(),images:Object.keys(files).filter(k=>k!=='theme.json')};
+  const meta={id,songs:Object.keys(songs),time:Date.now(),text:await files['theme.json'].text(),images:Object.keys(files).filter(k=>k!=='theme.json')};
   readSkin(meta);
   const images={};
   for(const key of meta.images){
@@ -69,7 +85,7 @@ window.library=(()=>{
     const f=new FileReader();f.onload=()=>resolve(f.result.split(',')[1]);f.onerror=reject;f.readAsDataURL(blob)
    })
   }
-  return {meta,images}
+  return {meta,images,songs}
  }
  window.SkinFiles={
   list:()=>JSON.stringify([...items.values()].map(x=>x.meta)),
@@ -79,6 +95,7 @@ window.library=(()=>{
    pick('.zip,application/zip',async file=>{
     try{
      if(!db)throw Error('浏览器未开放本机存储');
+     if(items.size>=16)throw Error('最多保留 16 个主题包，请先移除一个');
      skin.busy=true;toast('正在检查主题…');
      const entry=await decode(file);
      await transaction('readwrite',st=>st.put(entry,entry.meta.id));
@@ -109,5 +126,15 @@ window.library=(()=>{
    }catch(e){toast('保存音乐失败，请检查存储空间')}
   })
  }
- return {open,tracks,choose,unlink}
+ let currentKey='',url='';
+ function stageURL(song){
+  const key=song?.file?song.id+'/'+song.file:'';
+  if(key!==currentKey){
+   if(url)URL.revokeObjectURL(url);
+   const blob=items.get(song?.id)?.songs?.[song?.file];
+   currentKey=key;url=blob?URL.createObjectURL(blob):''
+  }
+  return url
+ }
+ return {open,tracks,choose,unlink,stageURL}
 })();
